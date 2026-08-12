@@ -1,0 +1,271 @@
+openapi: 3.0.3
+
+info:
+  title: FlyRank Widget Platform API
+  description: API documentation for the FlyRank Widget Platform
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3000
+
+tags:
+  - name: Auth
+  - name: Widgets
+  - name: Submissions
+  - name: Dashboard
+
+paths:
+
+  /auth/register:
+    post:
+      tags:
+        - Auth
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  example: ahmed@gmail.com
+                password:
+                  type: string
+                  example: "123456"
+      responses:
+        "201":
+          description: User registered successfully
+        "400":
+          description: Validation error
+
+  /auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  example: ahmed@gmail.com
+                password:
+                  type: string
+                  example: "123456"
+      responses:
+        "200":
+          description: Login successful
+        "401":
+          description: Invalid credentials
+
+  /widgets:
+    post:
+      tags:
+        - Widgets
+      summary: Create a widget
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - type
+                - title
+                - description
+                - formFields
+              properties:
+                type:
+                  type: string
+                  example: contact
+                title:
+                  type: string
+                  example: Contact Us
+                description:
+                  type: string
+                  example: Send us a message
+                formFields:
+                  type: array
+                  items:
+                    type: object
+                  example:
+                    - name: name
+                      type: text
+                      required: true
+                    - name: email
+                      type: email
+                      required: true
+                buttonText:
+                  type: string
+                  example: Send Now
+      responses:
+        "201":
+          description: Widget created
+        "401":
+          description: Unauthorized
+
+    get:
+      tags:
+        - Widgets
+      summary: Get tenant widgets
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Widgets returned
+        "401":
+          description: Unauthorized
+
+  /widgets/{id}:
+    get:
+      tags:
+        - Widgets
+      summary: Get widget by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Widget returned
+        "404":
+          description: Widget not found
+
+    patch:
+      tags:
+        - Widgets
+      summary: Update widget
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Widget updated
+        "404":
+          description: Widget not found
+
+    delete:
+      tags:
+        - Widgets
+      summary: Delete widget
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Widget deleted
+        "404":
+          description: Widget not found
+
+  /widgets/{publicId}/config:
+    get:
+      tags:
+        - Widgets
+      summary: Get public widget configuration
+      parameters:
+        - name: publicId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Widget configuration returned
+        "404":
+          description: Widget not found
+
+  /submissions:
+    post:
+      tags:
+        - Submissions
+      summary: Submit widget data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - publicId
+                - data
+              properties:
+                publicId:
+                  type: string
+                  example: abc123
+                data:
+                  type: object
+                  example:
+                    name: Ahmed
+                    email: ahmed@example.com
+      responses:
+        "201":
+          description: Submission created
+        "400":
+          description: Validation or spam error
+        "404":
+          description: Widget not found
+        "429":
+          description: Too many requests
+
+  /dashboard/submissions:
+    get:
+      tags:
+        - Dashboard
+      summary: Get tenant submissions
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Submissions returned
+        "401":
+          description: Unauthorized
+
+  /dashboard/stats:
+    get:
+      tags:
+        - Dashboard
+      summary: Get dashboard analytics
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Dashboard statistics returned
+        "401":
+          description: Unauthorized
+
+components:
+
+  securitySchemes:
+
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

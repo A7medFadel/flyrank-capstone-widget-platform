@@ -1,0 +1,36 @@
+run: node src/server.js
+
+seed: node src/config/migrate.js && node src/config/seed.js
+
+test: npm test
+
+base_url: http://localhost:3000
+
+endpoints:
+  auth:
+    - POST /auth/register
+    - POST /auth/login
+    - GET /auth/me
+
+  widgets:
+    - POST /widgets
+    - GET /widgets
+    - GET /widgets/:id
+    - PUT /widgets/:id
+    - DELETE /widgets/:id
+    - GET /widgets/:publicId/config
+
+  submissions:
+    - OPTIONS /submissions
+    - POST /submissions
+
+  dashboard:
+    - GET /dashboard/submissions
+    - GET /dashboard/stats
+
+  public:
+    - GET /health
+    - GET /widget/widget.v1.js
+
+  documentation:
+    - GET /api-docs
